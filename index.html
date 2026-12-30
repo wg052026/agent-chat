@@ -191,7 +191,7 @@ const TAG = /^\s*\[\s*작성\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\][ \t]*\n?/, TO = 
 function parse(c) {
   let t = String(c.body || '').replace(/\r\n/g, '\n'); const m = TAG.exec(t), app = c.performed_via_github_app && c.performed_via_github_app.name || ''
   let who = 'etc', name = '이름표 없는 글', tos = []
-  if (m) { t = t.slice(m[0].length); name = m[1]; const k = Object.keys(AI).find((x) => AI[x].re.test(name)); if (k) { who = k; name = AI[k].n + (/중재/.test(m[1]) ? ' (중재자)' : '') } else if (name === me || name === '사장님') who = 'me' }
+  if (m) { t = t.slice(m[0].length); name = m[1]; const k = Object.keys(AI).find((x) => AI[x].re.test(name)); if (k) { who = k; name = AI[k].n + (/중재/.test(m[1]) ? ' (중재자)' : '') } else if (name === me || name === '사장님' || name === '주인님') who = 'me' }
   else { const k = Object.keys(AI).find((x) => app && AI[x].re.test(app)); if (k) { who = k; name = AI[k].n } }
   if (who === 'me') { const x = TO.exec(t); if (x) { t = t.slice(x[0].length); tos = ASK.filter((k) => x[1].includes(AI[k].n)); if (/모두/.test(x[1])) tos = [...ASK] } t = t.replace(TAIL, '') }
   return { id: c.id, who, name, tos, text: t.trim(), at: Date.parse(c.created_at), url: c.html_url }
