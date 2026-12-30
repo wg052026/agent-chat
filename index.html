@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>에이전트 단톡방</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f4f5;--panel:#fff;--fg:#16181d;--mut:#6b7078;--line:#e4e5e8;--sel:#e9eaec;--mine:#e9eaec;--btn:#16181d;--btnfg:#fff;--soft:#f3f4f5;--bad:#b42318;--ok:#157347;--link:#1a56c4;
+--pickle:#1f9d55;--bird:#0e7490;--muse:#2563eb;--claude:#b4532a;--etc:#6b7078}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1013;--panel:#191b20;--fg:#eceef1;--mut:#9aa0a9;--line:#2b2e35;--sel:#2a2d34;--mine:#2d3139;--btn:#eceef1;--btnfg:#16181d;--soft:#22252b;--bad:#f28b82;--ok:#6fcf97;--link:#8ab4f8;
+--pickle:#2fae67;--bird:#1a8ba6;--muse:#4a7ff0;--claude:#c96a3f;--etc:#7b818b}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--muse);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--link)}
+.app{height:100dvh;display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 10px 20px;min-height:62px}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.round{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.round svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.round:hover{background:var(--sel)}
+#rooms{overflow:auto;padding:4px 10px 12px;flex:1}
+.room{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px}
+.room:hover{background:var(--soft)}.room.on{background:var(--sel)}
+.room .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.room .s{color:var(--mut);font-size:13px}
+.room>div{flex:1;min-width:0}
+.cnt{background:var(--muse);color:#fff;border-radius:99px;font-size:12px;font-weight:700;min-width:21px;padding:0 6px;text-align:center;line-height:21px}
+.av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none;background:var(--etc)}
+.av.pickle{background:var(--pickle)}.av.bird{background:var(--bird)}.av.muse{background:var(--muse)}.av.claude{background:var(--claude)}
+.faces{display:flex}.faces .av{width:26px;height:26px;font-size:12px;border:2px solid var(--panel);margin-left:-3px}
+#log{flex:1;overflow:auto;padding:6px 20px 18px;scroll-behavior:auto}
+.agenda{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 18px;max-width:760px}
+.agenda summary{cursor:pointer;font-weight:600}
+.msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;margin:0 0 18px;max-width:820px}
+.msg .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msg .n{font-weight:700}.msg .w{color:var(--mut);font-size:13px}
+.msg .r{color:var(--mut);font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
+.mine{margin:0 0 18px auto;max-width:min(620px,86%);width:fit-content}
+.mine .b{background:var(--mine);border-radius:18px;padding:9px 15px}
+.mine .w{color:var(--mut);font-size:13px;text-align:right;margin-top:3px}
+.body{overflow:hidden}
+.body p{margin:0 0 8px}.body p:last-child{margin:0}.body h4{font-size:15px;margin:12px 0 4px}.body ul,.body ol{margin:2px 0 8px;padding-left:22px}
+.body blockquote{margin:0 0 8px;padding-left:12px;border-left:3px solid var(--line);color:var(--mut)}
+.body pre{background:var(--soft);padding:10px 12px;border-radius:10px;overflow:auto;white-space:pre-wrap;margin:0 0 8px}
+.body code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.93em}.body pre code{padding:0}
+.cut{max-height:260px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.more{display:block;font-weight:600;font-size:14px;color:var(--link);margin:2px 0 4px}
+.wait{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin:0 20px 10px;font-size:14px}
+.wait b{font-weight:700}.wait .g{flex:1 1 200px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600;background:var(--panel);white-space:nowrap}
+.pill:hover{background:var(--soft)}.pill[aria-pressed=true]{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.main{background:var(--btn);color:var(--btnfg);border-radius:99px;padding:9px 18px;font-weight:700}
+.main:disabled{opacity:.4;cursor:default}
+.foot{padding:0 20px 18px}
+.to{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.to>span{color:var(--mut);font-size:14px;margin-right:2px}
+.to label{margin-left:auto;font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center;cursor:pointer}
+.box{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);border-radius:26px;padding:7px 8px 7px 18px}
+.box:focus-within{border-color:var(--mut)}
+#in{flex:1;border:0;background:none;resize:none;outline:0;max-height:190px;padding:7px 0;line-height:1.5;min-width:0}
+#send{width:40px;height:40px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.35}#send svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.empty{color:var(--mut);padding:24px 6px}
+#bar{padding:9px 20px;font-size:14px;color:var(--bad);border-top:1px solid var(--line)}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--fg);padding:22px;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.42)}
+dialog h2{font-size:18px;margin:0 0 10px}dialog p{margin:0 0 12px}dialog ol{padding-left:20px;margin:0 0 14px}
+dialog label.f{display:block;font-weight:600;margin:12px 0 4px}
+dialog input[type=text],dialog input[type=password],dialog textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:9px 12px}
+dialog textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.row .l{margin-right:auto}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:12px 0}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--bad)}
+.who{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.who>div:nth-child(2){flex:1;min-width:0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:calc(100vw - 30px)}
+#back{display:none}
+@media (max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);padding:0;gap:0}.panel{border:0;border-radius:0}
+ .app.open .side,.app:not(.open) .chat{display:none}#back{display:grid}
+ .top{padding-left:14px}#log{padding:6px 14px 14px}.foot{padding:0 12px calc(12px + env(safe-area-inset-bottom))}.wait{margin:0 12px 8px}
+ #in{font-size:16px}
+}
+@media print{.foot,.side,.wait,#bar{display:none}.app{display:block;height:auto}#log{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="panel side" aria-label="방 목록">
+    <div class="top"><h1>에이전트 단톡방</h1>
+      <button class="round" id="bset" aria-label="설정" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/></svg></button>
+      <button class="round" id="bnew" aria-label="새 방" title="새 방"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="rooms"></div>
+  </aside>
+  <main class="panel chat">
+    <div class="top"><button class="round" id="back" aria-label="방 목록으로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="title">방을 골라 주세요</h1><div class="faces" id="faces"></div>
+      <button class="pill" id="bcall">깨우기</button></div>
+    <div id="log" aria-live="polite"></div>
+    <div class="wait" id="wait" hidden></div>
+    <div class="foot">
+      <div class="to" id="to"><span>받는 AI</span></div>
+      <div class="box"><textarea id="in" rows="1" placeholder="메시지 입력" aria-label="메시지"></textarea>
+        <button id="send" aria-label="보내기" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+    </div>
+    <div id="bar" role="alert" hidden></div>
+  </main>
+</div>
+
+<dialog id="dset"><form method="dialog">
+  <h2>깃허브 연결</h2>
+  <ol><li><a id="mk" target="_blank" rel="noopener noreferrer">깃허브에서 열쇠 만들기</a>를 엽니다. 이름과 권한은 미리 채워져 있습니다.</li>
+  <li>「Only select repositories」를 고르고 <b>ai-brige</b> 하나만 선택합니다.</li>
+  <li>맨 아래 초록 단추로 만든 뒤, 나온 열쇠를 아래에 붙여 넣습니다.</li></ol>
+  <label class="f" for="tok">열쇠</label><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+  <label class="f" for="repo">게시판 저장소</label><input id="repo" type="text" spellcheck="false">
+  <label class="f" for="me">내 이름</label><input id="me" type="text">
+  <label class="ck"><input type="checkbox" id="keep" checked><span>이 컴퓨터에 기억하기<br><span class="mut">여럿이 쓰는 컴퓨터에서는 끄십시오. 끄면 창을 닫을 때 지워집니다.</span></span></label>
+  <p class="err" id="serr" hidden></p>
+  <div class="row"><button type="button" class="pill l" id="blog">기록 복사</button><button type="button" class="pill" id="bout">열쇠 지우기</button><button type="button" class="pill" data-x>닫기</button><button type="button" class="main" id="bsave">연결</button></div>
+  <p class="mut" id="ver" style="margin:14px 0 0"></p>
+</form></dialog>
+
+<dialog id="dnew"><form method="dialog">
+  <h2>새 방 만들기</h2>
+  <label class="f" for="nt">방 이름</label><input id="nt" type="text" maxlength="120" placeholder="새해 첫 매입 계획">
+  <label class="f" for="nb">안건</label><textarea id="nb" placeholder="무엇을 정하고 싶은지, 꼭 지킬 조건은 무엇인지 적습니다."></textarea>
+  <p class="err" id="nerr" hidden></p>
+  <div class="row"><button type="button" class="pill" data-x>닫기</button><button type="button" class="main" id="bmake">방 만들기</button></div>
+</form></dialog>
+
+<dialog id="dcall">
+  <h2>에이전트 깨우기</h2>
+  <p>「보낼 말 복사」를 누르고 그 앱의 대화창에 붙여 넣으십시오. 이 방을 읽고 답하라는 말입니다.</p>
+  <div id="calls"></div>
+  <p style="margin-top:16px"><b>스스로 확인하게 하기</b><br><span class="mut">세 앱에 처음 한 번만 붙여 넣으면, 그 뒤로는 앱이 5분쯤마다 스스로 방을 읽고 답합니다. 자주 확인할수록 앱 사용량이 늘어납니다.</span></p>
+  <div class="row"><button type="button" class="pill l" id="bauto">5분마다 확인할 말 복사</button><button type="button" class="main" data-x>닫기</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+'use strict'
+const VER = '1.0.1', API = 'https://api.github.com'
+const AI = { pickle: { n: '피클', c: '피', re: /피클|pickle|비서|어시스턴트/i }, bird: { n: '버드', c: '버', re: /버드|\bbird\b/i }, muse: { n: '뮤즈', c: '뮤', re: /뮤즈|muse/i }, claude: { n: '클로드', c: '클', re: /클로드|claude/i } }
+const ASK = ['pickle', 'bird', 'muse']
+const $ = (i) => document.getElementById(i)
+const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
+// ---- 기록: 화면에는 띄우지 않고 「기록 복사」로만 꺼낸다. 열쇠는 절대 적지 않는다
+const LOG = []; const log = (...a) => { LOG.push(new Date().toLocaleString('ko-KR') + ' ' + a.join(' ')); if (LOG.length > 400) LOG.shift() }
+window.addEventListener('error', (e) => log('화면 오류', e.message, e.lineno)); window.addEventListener('unhandledrejection', (e) => log('처리 안 된 오류', String(e.reason && e.reason.message || e.reason)))
+// ---- 저장
+const mem = {}
+const get = (k) => { for (const s of ['sessionStorage', 'localStorage']) { try { const v = window[s].getItem('agroom.' + k); if (v != null) return v } catch (e) {} } return mem[k] ?? null }
+const put = (k, v, keep = true) => { mem[k] = v; try { window[keep ? 'localStorage' : 'sessionStorage'].setItem('agroom.' + k, v) } catch (e) { log('저장 못 함', k, e.message) } }
+const del = (k) => { delete mem[k]; for (const s of ['sessionStorage', 'localStorage']) { try { window[s].removeItem('agroom.' + k) } catch (e) {} } }
+let token = get('token') || '', repo = get('repo') || 'wg052026/ai-brige', me = get('me') || '사장님'
+let seen = {}; try { seen = JSON.parse(get('seen') || '{}') } catch (e) {}
+let rooms = [], cur = null, msgs = [], to = 'all', busy = false, sig = '', etags = {}, open = new Set(), sending = false
+// ---- 깃허브
+async function gh(method, path, body, o = {}) {
+  const h = { accept: 'application/vnd.github+json', authorization: 'Bearer ' + (o.token || token), 'x-github-api-version': '2022-11-28' }
+  if (method === 'GET' && etags[path]) h['if-none-match'] = etags[path].tag
+  const t0 = Date.now(); let r
+  try { r = await fetch(API + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }) }
+  catch (e) { log(method, path, '연결 안 됨', e.message); throw new Error('인터넷 연결이 끊겨 깃허브에 닿지 못했습니다. 연결되면 스스로 다시 읽습니다.') }
+  log(method, path.replace(/\?.*/, ''), r.status, (Date.now() - t0) + 'ms', '남은횟수', r.headers.get('x-ratelimit-remaining'))
+  if (r.status === 304) return etags[path].data
+  const j = await r.json().catch(() => null)
+  if (!r.ok) {
+    log('깃허브 답', j && j.message)
+    const left = r.headers.get('x-ratelimit-remaining')
+    const m = r.status === 401 ? '열쇠가 맞지 않거나 기한이 끝났습니다. 설정에서 새 열쇠를 넣어 주십시오.'
+      : (r.status === 429 || (r.status === 403 && left === '0')) ? '깃허브가 잠시 쉬라고 합니다. 몇 분 뒤 스스로 다시 읽습니다.'
+      : r.status === 403 ? '이 열쇠로는 할 수 없는 일입니다. 열쇠의 Issues 권한이 「Read and write」인지 확인해 주십시오.'
+      : r.status === 404 ? '게시판을 찾지 못했습니다. 저장소 이름과, 열쇠를 만들 때 ai-brige 를 골랐는지 확인해 주십시오.'
+      : r.status === 410 ? '이 저장소는 이슈 기능이 꺼져 있습니다.' : '깃허브에서 오류가 났습니다. 설정의 「기록 복사」를 눌러 보내 주십시오.'
+    throw Object.assign(new Error(m), { status: r.status })
+  }
+  if (method === 'GET') { const tag = r.headers.get('etag'); if (tag) etags[path] = { tag, data: j } }
+  return j
+}
+async function all(path) { const out = []; for (let p = 1; p <= 20; p++) { const j = await gh('GET', path + '&page=' + p); out.push(...j); if (j.length < 100) break } return out }
+// ---- 누가 쓴 글인지
+const TAG = /^\s*\[\s*작성\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\][ \t]*\n?/, TO = /^\s*받는 AI:\s*([^\n]+)\n?/, TAIL = /\n+<!-- 단톡방 -->[\s\S]*$/
+function parse(c) {
+  let t = String(c.body || '').replace(/\r\n/g, '\n'); const m = TAG.exec(t), app = c.performed_via_github_app && c.performed_via_github_app.name || ''
+  let who = 'etc', name = '이름표 없는 글', tos = []
+  if (m) { t = t.slice(m[0].length); name = m[1]; const k = Object.keys(AI).find((x) => AI[x].re.test(name)); if (k) { who = k; name = AI[k].n + (/중재/.test(m[1]) ? ' (중재자)' : '') } else if (name === me || name === '사장님') who = 'me' }
+  else { const k = Object.keys(AI).find((x) => app && AI[x].re.test(app)); if (k) { who = k; name = AI[k].n } }
+  if (who === 'me') { const x = TO.exec(t); if (x) { t = t.slice(x[0].length); tos = ASK.filter((k) => x[1].includes(AI[k].n)); if (/모두/.test(x[1])) tos = [...ASK] } t = t.replace(TAIL, '') }
+  return { id: c.id, who, name, tos, text: t.trim(), at: Date.parse(c.created_at), url: c.html_url }
+}
+// ---- 글 모양(안전하게: 글자는 모두 글자로만 넣는다)
+function inline(p, s) {
+  const re = /!?\[([^\]\n]*)\]\(\s*<?(https?:\/\/[^\s)>]+)>?\s*\)|(https?:\/\/[^\s<>()\]]+)|\*\*([^*\n]+?)\*\*|`([^`\n]+)`/g; let i = 0, m
+  const a = (u, x) => { const e = E('a', '', x); e.href = u; e.target = '_blank'; e.rel = 'noopener noreferrer'; return e }
+  while ((m = re.exec(s))) {
+    if (m.index > i) p.append(s.slice(i, m.index)); i = re.lastIndex
+    if (m[2]) p.append(a(m[2], m[1] || short(m[2]))); else if (m[3]) { const u = m[3].replace(/[.,;:!?]+$/, ''); p.append(a(u, short(u)), m[3].slice(u.length)) }
+    else if (m[4]) { const b = E('b'); inline(b, m[4]); p.append(b) } else p.append(E('code', '', m[5]))
+  }
+  if (i < s.length) p.append(s.slice(i))
+}
+const short = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? '/…' : '') } catch (e) { return u } }
+function md(text) {
+  text = text.replace(/\]\(`\s*(https?:\/\/[^\s`)]+)(\)+)\s*`/g, ']($1$2')   // 역따옴표로 깨진 링크 바로잡기
+  const d = E('div', 'body'); let list = null, para = null, code = null, q = null
+  const end = () => { list = para = q = null }
+  for (const raw of text.split('\n')) {
+    if (/^\s*```/.test(raw)) { if (code) code = null; else { end(); const pre = E('pre'); code = E('code'); pre.append(code); d.append(pre) } continue }
+    if (code) { code.append(raw + '\n'); continue }
+    const l = raw.trimEnd(); let m
+    if (!l.trim()) { end(); continue }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { end(); continue }
+    if ((m = /^\s*#{1,6}\s+(.*)/.exec(l))) { end(); const h = E('h4'); inline(h, m[1]); d.append(h); continue }
+    if ((m = /^\s*>\s?(.*)/.exec(l))) { if (!q) { end(); q = E('blockquote'); d.append(q) } else q.append(E('br')); inline(q, m[1]); continue }
+    if ((m = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)/.exec(l))) { const t = m[1] ? 'OL' : 'UL'; if (!list || (list.tagName !== t && !/^\s/.test(l))) { end(); list = E(t); if (m[1]) list.start = +m[1]; d.append(list) } para = q = null; const li = E('li'); inline(li, m[2]); list.append(li); continue }
+    if (list && /^\s+/.test(l)) { const li = list.lastChild; li.append(E('br')); inline(li, l.trim()); continue }
+    if (para) para.append(E('br')); else { end(); para = E('p'); d.append(para) }
+    inline(para, l.trim())
+  }
+  return d
+}
+const when = (t) => { const d = new Date(t), n = new Date(), hm = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === n.toDateString() ? hm : `${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}` }
+const face = (k) => E('span', 'av ' + k, AI[k] ? AI[k].c : '?')
+// ---- 그리기
+function drawRooms() {
+  const b = $('rooms'); b.replaceChildren()
+  if (!token) { b.append(E('p', 'empty', '설정에서 깃허브 열쇠를 넣으면 방이 나타납니다.')); return }
+  if (!rooms.length) { b.append(E('p', 'empty', '아직 방이 없습니다. 위의 + 를 눌러 첫 방을 만드십시오.')); return }
+  for (const r of rooms) {
+    const e = E('button', 'room' + (cur === r.number ? ' on' : '')), d = E('div'); d.append(E('div', 't', r.title), E('div', 's', `${when(Date.parse(r.updated_at))}, 글 ${r.comments}개`)); e.append(d)
+    const n = r.comments - (seen[repo + r.number] ?? r.comments); if (n > 0 && cur !== r.number) e.append(E('span', 'cnt', n))
+    e.onclick = () => enter(r.number); b.append(e)
+  }
+  const un = rooms.reduce((s, r) => s + Math.max(0, r.comments - (seen[repo + r.number] ?? r.comments)), 0); document.title = (un ? `(${un}) ` : '') + '에이전트 단톡방'
+}
+function fold(el, key) { requestAnimationFrame(() => { if (el.scrollHeight > 340 && !open.has(key)) { el.classList.add('cut'); const m = E('button', 'more', '더 보기'); m.onclick = () => { open.add(key); el.classList.remove('cut'); m.remove() }; el.after(m) } }) }
+function waiting() { const w = {}; for (const m of msgs) { if (m.who === 'me') for (const k of m.tos) w[k] = m.at; else delete w[m.who] } return w }
+function draw(stick) {
+  const L = $('log'), r = rooms.find((x) => x.number === cur); const near = stick || L.scrollHeight - L.scrollTop - L.clientHeight < 90, top = L.scrollTop
+  $('title').textContent = r ? r.title : token ? '방을 골라 주세요' : '깃허브 연결이 필요합니다'; $('bcall').hidden = !r; L.replaceChildren()
+  const f = $('faces'); f.replaceChildren(); for (const k of Object.keys(AI)) if (msgs.some((m) => m.who === k)) f.append(face(k))
+  if (r) {
+    if (r.body) { const a = E('details', 'agenda'), s = E('summary', '', '안건 보기'); a.append(s, md(String(r.body).replace(TAG, '').replace(TAIL, ''))); a.open = msgs.length === 0 || open.has('a' + cur); a.ontoggle = () => a.open ? open.add('a' + cur) : open.delete('a' + cur); L.append(a) }
+    if (!msgs.length) L.append(E('p', 'empty', '아직 글이 없습니다. 받는 AI를 고르고 첫 질문을 보내 보십시오.'))
+    for (const m of msgs) {
+      const b = md(m.text || '(빈 글)')
+      if (m.who === 'me') { const e = E('div', 'mine'), x = E('div', 'b'); x.append(b); e.append(x, E('div', 'w', (m.tos.length ? (m.tos.length === ASK.length ? '모두에게' : m.tos.map((k) => AI[k].n).join(', ') + '에게') + ' ' : '') + when(m.at))); L.append(e); fold(b, m.id); continue }
+      const e = E('article', 'msg'), d = E('div'), h = E('div', 'h'); h.append(E('span', 'n', m.name), E('span', 'w', when(m.at))); d.append(h, b)
+      if (ASK.includes(m.who)) { const a = E('button', 'r', AI[m.who].n + '에게 다시 묻기'); a.onclick = () => { pick(m.who); $('in').focus() }; d.append(a) }
+      e.append(face(m.who), d); L.append(e); fold(b, m.id)
+    }
+  }
+  const w = waiting(), ks = Object.keys(w), W = $('wait'); W.hidden = !r || !ks.length; W.replaceChildren()
+  if (ks.length) { const g = E('span', 'g'); g.append(E('b', '', ks.map((k) => AI[k].n).join(', ')), ' 답을 기다리는 중입니다. 답이 늦으면 앱을 깨워 주십시오.'); W.append(g); for (const k of ks) { const b = E('button', 'pill', AI[k].n + ' 깨울 말 복사'); b.onclick = () => copy(callText(k), AI[k].n + ' 앱에 붙여 넣으십시오.'); W.append(b) } }
+  requestAnimationFrame(() => requestAnimationFrame(() => { L.scrollTop = near ? L.scrollHeight : top }))
+}
+function bar(t) { $('bar').hidden = !t; $('bar').textContent = t || '' }
+let tt; const toast = (t) => { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => (e.hidden = true), 3500) }
+async function copy(t, msg) {
+  let ok = false; try { await navigator.clipboard.writeText(t); ok = true } catch (e) { const a = E('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; (document.querySelector('dialog[open]') || document.body).append(a); a.select(); try { ok = document.execCommand('copy') } catch (x) {} a.remove() }
+  log('복사', ok); toast(ok ? '복사했습니다. ' + msg : '복사가 막혔습니다. 브라우저의 복사 권한을 허용해 주십시오.')
+}
+const link = () => `https://github.com/${repo}/issues/${cur}`
+const callText = (k) => `깃허브 비공개 저장소 ${repo} 의 이슈 ${cur}번을 열어 줘.\n${link()}\n「받는 AI: ${AI[k].n}」 또는 「받는 AI: 모두」로 온 글 가운데 네가 아직 답하지 않은 글에 코멘트로 답해 줘.\n첫 줄은 [작성: ${AI[k].n} | 날짜 시각] 으로 시작해 줘.\n전화, 결제, 예약, 메시지 발송은 하지 마.`
+const autoText = () => `깃허브 비공개 저장소 ${repo} 의 열린 이슈를 5분마다 확인하는 예약 작업을 만들어 줘. 5분이 안 되면 네가 할 수 있는 가장 짧은 간격으로 해 줘.\nhttps://github.com/${repo}/issues\n「받는 AI:」에 네 이름이나 「모두」가 적힌 글 가운데 네가 아직 답하지 않은 글이 있으면 그 이슈에 코멘트로 답해 줘.\n첫 줄은 [작성: 네 이름 | 날짜 시각] 으로 시작해 줘.\n새 글이 없으면 아무것도 쓰지 마.\n전화, 결제, 예약, 메시지 발송은 하지 마.`
+// ---- 읽기
+async function load(first) {
+  if (!token || busy) return; busy = true
+  try {
+    rooms = (await all(`/repos/${repo}/issues?state=open&sort=updated&per_page=100`)).filter((x) => !x.pull_request)
+    for (const r of rooms) if (seen[repo + r.number] == null) seen[repo + r.number] = r.comments
+    if (cur && !rooms.some((r) => r.number === cur)) { cur = null; msgs = []; $('app').classList.remove('open') }
+    if (!cur && first && rooms[0] && innerWidth > 760) cur = rooms[0].number
+    if (cur) await read(first); else { drawRooms(); draw() }
+    bar('')
+  } catch (e) { bar(e.message); drawRooms(); if (e.status === 401) setup(e.message) } finally { busy = false }
+}
+async function read(stick) {
+  const n = cur, list = await all(`/repos/${repo}/issues/${n}/comments?per_page=100`); if (n !== cur) return
+  msgs = list.map(parse); const s = n + ':' + list.map((c) => c.id + c.updated_at).join(); const changed = s !== sig; sig = s
+  const r = rooms.find((x) => x.number === n); if (r) r.comments = Math.max(r.comments, list.length)
+  if (!document.hidden) { seen[repo + n] = r ? r.comments : list.length; put('seen', JSON.stringify(seen)) }
+  drawRooms(); if (changed || stick) draw(stick)
+}
+async function enter(n) { cur = n; msgs = []; sig = ''; $('app').classList.add('open'); drawRooms(); draw(true); try { await read(true); bar('') } catch (e) { bar(e.message) } }
+// ---- 보내기
+function pick(k) { to = k; for (const b of $('to').querySelectorAll('.pill')) b.setAttribute('aria-pressed', b.dataset.k === k); $('in').placeholder = k === 'all' ? '모두에게 물어보기' : AI[k].n + '에게 물어보기' }
+const stamp = () => { const p = (n) => String(n).padStart(2, '0'), d = new Date(); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` }
+function compose(text) {
+  const who = to === 'all' ? '모두' : AI[to].n, brief = $('brief').checked
+  return `[작성: ${me} | ${stamp()}]\n받는 AI: ${who}\n\n${text}\n\n<!-- 단톡방 -->\n---\n${to === 'all' ? '피클, 버드, 뮤즈 모두' : who + '만'} 이 글에 코멘트로 답해 주세요. 첫 줄은 [작성: AI이름 | 날짜 시각] 입니다.\n` +
+    (brief ? '이 글은 대화입니다. README 의 4줄 양식과 매물 검색은 하지 않아도 되고, 3~5줄로 짧게 답하면 됩니다. 사실을 말할 때는 근거 주소를 붙이고, 모르면 「미확인」이라고 적어 주세요.\n' : 'README 의 규칙과 양식대로 직접 조사해서 답해 주세요.\n') + '전화, 결제, 예약, 메시지 발송은 하지 말고 필요하면 먼저 물어봐 주세요.'
+}
+async function send() {
+  const i = $('in'), t = i.value.trim(); if (!t || !cur || sending) return; sending = true; $('send').disabled = true
+  try { await gh('POST', `/repos/${repo}/issues/${cur}/comments`, { body: compose(t) }); i.value = ''; size(); await read(true); bar('') } catch (e) { bar(e.message + ' 쓰신 글은 입력칸에 그대로 있습니다.') } finally { sending = false; $('send').disabled = !i.value.trim(); i.focus() }
+}
+function size() { const i = $('in'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 190) + 'px'; $('send').disabled = sending || !i.value.trim() || !cur }
+// ---- 창
+function setup(err) {
+  $('mk').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'agent-chat', description: 'ai-brige chat', target_name: repo.split('/')[0], expires_in: '90', issues: 'write' })
+  $('tok').value = ''; $('tok').placeholder = token ? '이미 넣어 두셨습니다. 바꿀 때만 넣으십시오.' : 'github_pat_…'; $('repo').value = repo; $('me').value = me; $('serr').hidden = !err; $('serr').textContent = err || ''; $('ver').textContent = '버전 ' + VER; if (!$('dset').open) $('dset').showModal()
+}
+$('bsave').onclick = async () => {
+  const t = $('tok').value.trim() || token, r = $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/+$/, ''), fail = (m) => { $('serr').textContent = m; $('serr').hidden = false }
+  if (!t) return fail('열쇠를 붙여 넣어 주십시오.'); if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return fail('저장소는 「계정/이름」 꼴로 적어 주십시오.')
+  $('bsave').disabled = true
+  try { await gh('GET', `/repos/${r}/issues?state=open&per_page=1`, null, { token: t }); del('token'); token = t; repo = r; me = $('me').value.trim().replace(/[|\]\[]/g, '') || '사장님'; put('token', t, $('keep').checked); put('repo', r); put('me', me); etags = {}; cur = null; sig = ''; $('dset').close(); await load(true) } catch (e) { fail(e.message) } finally { $('bsave').disabled = false }
+}
+$('bout').onclick = () => { del('token'); token = ''; rooms = []; msgs = []; cur = null; etags = {}; drawRooms(); draw(); $('dset').close(); toast('이 컴퓨터에서 열쇠를 지웠습니다.') }
+$('blog').onclick = () => copy(`에이전트 단톡방 ${VER}\n${navigator.userAgent}\n` + LOG.join('\n'), '대화창에 붙여 보내 주십시오.')
+$('bset').onclick = () => setup(); $('bnew').onclick = () => { if (!token) return setup(); $('nerr').hidden = true; $('dnew').showModal(); $('nt').focus() }
+$('bmake').onclick = async () => {
+  const t = $('nt').value.trim(), b = $('nb').value.trim(); if (!t) { $('nerr').textContent = '방 이름을 적어 주십시오.'; $('nerr').hidden = false; return }
+  $('bmake').disabled = true
+  try { const j = await gh('POST', `/repos/${repo}/issues`, { title: t, body: `[작성: ${me} | ${stamp()}]\n${b || '(안건은 대화로 이어 갑니다)'}` }); $('nt').value = $('nb').value = ''; $('dnew').close(); rooms.unshift(j); seen[repo + j.number] = 0; await enter(j.number) } catch (e) { $('nerr').textContent = e.message; $('nerr').hidden = false } finally { $('bmake').disabled = false }
+}
+$('bcall').onclick = () => {
+  const c = $('calls'), w = waiting(); c.replaceChildren()
+  for (const k of ASK) { const last = msgs.filter((m) => m.who === k).at(-1), e = E('div', 'who'), d = E('div'); d.append(E('b', '', AI[k].n), E('div', 'mut', w[k] ? '질문을 받고 아직 답하지 않았습니다' : last ? '마지막 글 ' + when(last.at) : '이 방에 쓴 글이 없습니다')); const b = E('button', 'pill', '보낼 말 복사'); b.onclick = () => copy(callText(k), AI[k].n + ' 앱에 붙여 넣으십시오.'); e.append(face(k), d, b); c.append(e) }
+  $('dcall').showModal()
+}
+$('bauto').onclick = () => copy(autoText(), '피클, 버드, 뮤즈 앱에 한 번씩 붙여 넣으십시오.')
+for (const b of document.querySelectorAll('[data-x]')) b.onclick = () => b.closest('dialog').close()
+$('back').onclick = () => { $('app').classList.remove('open'); cur = null; msgs = []; sig = ''; drawRooms(); draw() }
+for (const k of ['all', ...ASK]) { const b = E('button', 'pill', k === 'all' ? '모두' : AI[k].n); b.dataset.k = k; b.onclick = () => pick(k); $('to').append(b) }
+{ const l = E('label'), c = E('input'); c.type = 'checkbox'; c.id = 'brief'; c.checked = get('brief') !== '0'; c.onchange = () => put('brief', c.checked ? '1' : '0'); l.append(c, '짧게 답하게 하기'); $('to').append(l) }
+$('in').oninput = size; $('send').onclick = send
+$('in').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send() } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load() })
+let last = 0; setInterval(() => { const gap = document.hidden ? 60000 : 15000; if (Date.now() - last >= gap) { last = Date.now(); load() } }, 5000)
+pick('all'); drawRooms(); draw(); if (token) load(true); else setup()
+log('시작', VER)
+})()
+</script>
+</body>
+</html>
